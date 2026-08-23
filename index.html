@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NST SHOP HOUSE</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f5f6fa;color:#171717}
+button{cursor:pointer}
+
+header{
+ background:#fff;padding:13px 5%;display:flex;align-items:center;
+ justify-content:space-between;position:sticky;top:0;z-index:50;
+ box-shadow:0 2px 15px #0001
+}
+
+.logo{display:flex;align-items:center;gap:9px}
+.logoIcon{
+ width:42px;height:42px;border-radius:12px;
+ background:linear-gradient(135deg,#5b21b6,#8b5cf6);
+ color:#fff;display:flex;align-items:center;justify-content:center;
+ font-weight:900;font-size:17px
+}
+.logoText{font-weight:900;font-size:19px}
+.logoText span{color:#6d28d9}
+
+.cartBtn{
+ border:0;background:#6d28d9;color:white;padding:11px 15px;
+ border-radius:10px;font-weight:bold
+}
+
+.hero{
+ padding:45px 6%;text-align:center;color:white;
+ background:linear-gradient(135deg,#4c1d95,#7c3aed,#a78bfa)
+}
+.hero h1{font-size:34px;margin-bottom:10px}
+.hero p{opacity:.92}
+
+.search{
+ display:block;width:90%;max-width:650px;margin:-22px auto 22px;
+ padding:15px 18px;border:0;border-radius:13px;
+ box-shadow:0 5px 20px #0002;font-size:16px;position:relative
+}
+
+.categories{
+ display:flex;gap:9px;overflow:auto;padding:5px 5% 18px
+}
+.categories button{
+ white-space:nowrap;border:0;padding:9px 15px;
+ border-radius:20px;background:white
+}
+.categories button.active{background:#6d28d9;color:#fff}
+
+.products{
+ padding:5px 5% 35px;
+ display:grid;grid-template-columns:repeat(2,1fr);gap:15px
+}
+
+.card{
+ background:#fff;border-radius:15px;overflow:hidden;
+ box-shadow:0 4px 18px #0000000e
+}
+.card img{width:100%;height:175px;object-fit:cover}
+.info{padding:12px}
+.info h3{font-size:16px;margin-bottom:5px}
+.rating{font-size:13px;color:#f59e0b;margin-bottom:6px}
+.price{font-size:19px;font-weight:900;color:#6d28d9}
+.old{font-size:12px;color:#999;text-decoration:line-through;margin-left:5px}
+.buy{
+ margin-top:10px;width:100%;padding:10px;border:0;
+ background:#6d28d9;color:white;border-radius:9px;font-weight:bold
+}
+
+.modal{
+ display:none;position:fixed;inset:0;background:#0008;
+ z-index:100;align-items:center;justify-content:center;padding:18px
+}
+.box{
+ background:#fff;width:100%;max-width:450px;border-radius:18px;
+ padding:20px;max-height:92vh;overflow:auto
+}
+.close{
+ float:right;background:none;border:0;font-size:28px
+}
+.bigImg{width:100%;height:250px;object-fit:cover;border-radius:12px}
+.detailPrice{font-size:25px;font-weight:900;color:#6d28d9;margin:10px 0}
+.detailText{color:#666;line-height:1.5;margin-bottom:15px}
+
+input,textarea,select{
+ width:100%;padding:13px;margin:7px 0;
+ border:1px solid #ddd;border-radius:9px;font-size:15px
+}
+.submit{
+ width:100%;padding:13px;border:0;border-radius:9px;
+ background:#16a34a;color:#fff;font-weight:bold;margin-top:8px
+}
+
+.success{text-align:center;padding:25px}
+.check{font-size:55px;margin-bottom:10px}
+
+footer{
+ background:#18181b;color:#bbb;text-align:center;padding:30px 15px;
+ line-height:1.8
+}
+
+@media(min-width:700px){
+ .products{grid-template-columns:repeat(4,1fr)}
+ .card img{height:210px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">
+ <div class="logoIcon">NST</div>
+ <div class="logoText">NST <span>SHOP HOUSE</span></div>
+</div>
+
+<button class="cartBtn" onclick="showCart()">
+ 🛒 Cart (<span id="cartCount">0</span>)
+</button>
+</header>
+
+<section class="hero">
+<h1>Welcome to NST SHOP HOUSE</h1>
+<p>Everything you need, all in one place.</p>
+</section>
+
+<input id="search" class="search"
+placeholder="🔎 Search products..."
+oninput="searchProducts()">
+
+<div class="categories">
+<button class="active" onclick="filterCat('All',this)">All</button>
+<button onclick="filterCat('Electronics',this)">Electronics</button>
+<button onclick="filterCat('Fashion',this)">Fashion</button>
+<button onclick="filterCat('Beauty',this)">Beauty</button>
+<button onclick="filterCat('Accessories',this)">Accessories</button>
+<button onclick="filterCat('Home',this)">Home</button>
+</div>
+
+<section id="products" class="products"></section>
+
+<footer>
+<b>NST SHOP HOUSE</b><br>
+Quality products at great prices.<br>
+<span style="font-size:12px">
+Demo shopping experience — no real payment or order processing.
+</span>
+</footer>
+
+
+<!-- PRODUCT DETAILS -->
+<div class="modal" id="productModal">
+<div class="box">
+<button class="close" onclick="closeModal('productModal')">×</button>
+<div id="productDetails"></div>
+</div>
+</div>
+
+
+<!-- ORDER -->
+<div class="modal" id="orderModal">
+<div class="box">
+
+<button class="close" onclick="closeModal('orderModal')">×</button>
+
+<h2>Delivery Information</h2>
+<p style="color:#777;margin:7px 0 12px">
+Enter basic delivery information for this demo order.
+</p>
+
+<form id="orderForm">
+
+<input id="name" placeholder="Full Name" required>
+
+<input id="phone" type="tel"
+placeholder="Phone Number" required>
+
+<textarea id="address"
+placeholder="Delivery Address" rows="3" required></textarea>
+
+<select required>
+<option value="">Select City</option>
+<option>Dhaka</option>
+<option>Chattogram</option>
+<option>Rajshahi</option>
+<option>Khulna</option>
+<option>Sylhet</option>
+</select>
+
+<button class="submit">Place Order</button>
+</form>
+
+<div id="success" class="success" style="display:none">
+<div class="check">✅</div>
+<h2>Order Received!</h2>
+<p>Thank you for shopping with NST SHOP HOUSE.</p>
+<br>
+<b>Estimated delivery: 5 days</b>
+<p style="color:#777;margin-top:8px">
+Order ID: NST-<span id="orderId"></span>
+</p>
+</div>
+
+</div>
+</div>
+
+
+<script>
+
+const products=[
+
+{
+name:"Premium Wireless Headphones",
+cat:"Electronics",price:1890,old:2290,rating:"4.8",
+img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80",
+desc:"Premium wireless headphones with comfortable design and clear sound."
+},
+
+{
+name:"Smart Watch Series 8",
+cat:"Electronics",price:2490,old:2990,rating:"4.7",
+img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80",
+desc:"Modern smartwatch with stylish design for everyday use."
+},
+
+{
+name:"Running Sports Shoes",
+cat:"Fashion",price:3290,old:3990,rating:"4.9",
+img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80",
+desc:"Comfortable lightweight sports shoes for everyday activity."
+},
+
+{
+name:"Classic Backpack",
+cat:"Fashion",price:1590,old:1990,rating:"4.6",
+img:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80",
+desc:"Durable everyday backpack with spacious storage."
+},
+
+{
+name:"Premium Sunglasses",
+cat:"Accessories",price:990,old:1290,rating:"4.7",
+img:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=80",
+desc:"Stylish sunglasses with a modern premium look."
+},
+
+{
+name:"Casual Sneakers",
+cat:"Fashion",price:2790,old:3290,rating:"4.8",
+img:"https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=80",
+desc:"Comfortable sneakers designed for casual everyday wear."
+},
+
+{
+name:"Smartphone",
+cat:"Electronics",price:18990,old:20990,rating:"4.7",
+img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80",
+desc:"Modern smartphone with a sleek design and bright display."
+},
+
+{
+name:"Leather Wallet",
+cat:"Accessories",price:790,old:990,rating:"4.5",
+img:"https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=700&q=80",
+desc:"Compact wallet with a classic premium appearance."
+},
+
+{
+name:"Perfume Collection",
+cat:"Beauty",price:1490,old:1890,rating:"4.6",
+img:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80",
+desc:"Elegant fragrance collection for everyday occasions."
+},
+
+{
+name:"Skincare Set",
+cat:"Beauty",price:1290,old:1590,rating:"4.5",
+img:"https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=700&q=80",
+desc:"Simple skincare essentials for your daily routine."
+},
+
+{
+name:"Table Lamp",
+cat:"Home",price:1190,old:1490,rating:"4.6",
+img:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80",
+desc:"Modern decorative table lamp for bedroom or workspace."
+},
+
+{
+name:"Coffee Mug",
+cat:"Home",price:490,old:650,rating:"4.4",
+img:"https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=700&q=80",
+desc:"Beautiful ceramic mug for coffee, tea and everyday use."
+}
+
+];
+
+let cart=[];
+let selected=null;
+
+function render(list=products){
+
+document.getElementById("products").innerHTML=
+list.map((p,i)=>`
+
+<div class="card">
+
+<img src="${p.img}" onclick="details(${products.indexOf(p)})">
+
+<div class="info">
+
+<h3>${p.name}</h3>
+
+<div class="rating">★★★★★ ${p.rating}</div>
+
+<div class="price">
+৳${p.price.toLocaleString()}
+<span class="old">৳${p.old.toLocaleString()}</span>
+</div>
+
+<button class="buy" onclick="details(${products.indexOf(p)})">
+View Details
+</button>
+
+</div>
+</div>
+
+`).join("");
+}
+
+function details(i){
+
+selected=products[i];
+
+document.getElementById("productDetails").innerHTML=`
+
+<img class="bigImg" src="${selected.img}">
+
+<h2 style="margin-top:15px">${selected.name}</h2>
+
+<div class="rating">★★★★★ ${selected.rating}</div>
+
+<div class="detailPrice">
+৳${selected.price.toLocaleString()}
+</div>
+
+<p class="detailText">${selected.desc}</p>
+
+<button class="buy" onclick="openOrder()">
+Buy Now
+</button>
+
+`;
+
+document.getElementById("productModal").style.display="flex";
+}
+
+function openOrder(){
+
+closeModal("productModal");
+
+document.getElementById("orderForm").style.display="block";
+document.getElementById("success").style.display="none";
+
+document.getElementById("orderModal").style.display="flex";
+}
+
+function closeModal(id){
+document.getElementById(id).style.display="none";
+}
+
+document.getElementById("orderForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+this.style.display="none";
+
+document.getElementById("success").style.display="block";
+
+document.getElementById("orderId").textContent=
+Math.floor(100000+Math.random()*900000);
+
+cart.push(selected);
+
+document.getElementById("cartCount").textContent=cart.length;
+
+});
+
+function showCart(){
+
+if(cart.length===0){
+alert("Your cart is empty.");
+}else{
+alert("You have "+cart.length+" item(s) in your demo cart.");
+}
+
+}
+
+function searchProducts(){
+
+const q=document.getElementById("search").value.toLowerCase();
+
+render(products.filter(p=>
+p.name.toLowerCase().includes(q) ||
+p.cat.toLowerCase().includes(q)
+));
+
+}
+
+function filterCat(cat,btn){
+
+document.querySelectorAll(".categories button")
+.forEach(x=>x.classList.remove("active"));
+
+btn.classList.add("active");
+
+if(cat==="All"){
+render(products);
+}else{
+render(products.filter(p=>p.cat===cat));
+}
+
+}
+
+render();
+
+</script>
+
+</body>
+  </html><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>NST SHOP HOUSE</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f5f6fa;color:#171717}
+button{cursor:pointer}
+
+header{
+ background:#fff;padding:13px 5%;display:flex;align-items:center;
+ justify-content:space-between;position:sticky;top:0;z-index:50;
+ box-shadow:0 2px 15px #0001
+}
+
+.logo{display:flex;align-items:center;gap:9px}
+.logoIcon{
+ width:42px;height:42px;border-radius:12px;
+ background:linear-gradient(135deg,#5b21b6,#8b5cf6);
+ color:#fff;display:flex;align-items:center;justify-content:center;
+ font-weight:900;font-size:17px
+}
+.logoText{font-weight:900;font-size:19px}
+.logoText span{color:#6d28d9}
+
+.cartBtn{
+ border:0;background:#6d28d9;color:white;padding:11px 15px;
+ border-radius:10px;font-weight:bold
+}
+
+.hero{
+ padding:45px 6%;text-align:center;color:white;
+ background:linear-gradient(135deg,#4c1d95,#7c3aed,#a78bfa)
+}
+.hero h1{font-size:34px;margin-bottom:10px}
+.hero p{opacity:.92}
+
+.search{
+ display:block;width:90%;max-width:650px;margin:-22px auto 22px;
+ padding:15px 18px;border:0;border-radius:13px;
+ box-shadow:0 5px 20px #0002;font-size:16px;position:relative
+}
+
+.categories{
+ display:flex;gap:9px;overflow:auto;padding:5px 5% 18px
+}
+.categories button{
+ white-space:nowrap;border:0;padding:9px 15px;
+ border-radius:20px;background:white
+}
+.categories button.active{background:#6d28d9;color:#fff}
+
+.products{
+ padding:5px 5% 35px;
+ display:grid;grid-template-columns:repeat(2,1fr);gap:15px
+}
+
+.card{
+ background:#fff;border-radius:15px;overflow:hidden;
+ box-shadow:0 4px 18px #0000000e
+}
+.card img{width:100%;height:175px;object-fit:cover}
+.info{padding:12px}
+.info h3{font-size:16px;margin-bottom:5px}
+.rating{font-size:13px;color:#f59e0b;margin-bottom:6px}
+.price{font-size:19px;font-weight:900;color:#6d28d9}
+.old{font-size:12px;color:#999;text-decoration:line-through;margin-left:5px}
+.buy{
+ margin-top:10px;width:100%;padding:10px;border:0;
+ background:#6d28d9;color:white;border-radius:9px;font-weight:bold
+}
+
+.modal{
+ display:none;position:fixed;inset:0;background:#0008;
+ z-index:100;align-items:center;justify-content:center;padding:18px
+}
+.box{
+ background:#fff;width:100%;max-width:450px;border-radius:18px;
+ padding:20px;max-height:92vh;overflow:auto
+}
+.close{
+ float:right;background:none;border:0;font-size:28px
+}
+.bigImg{width:100%;height:250px;object-fit:cover;border-radius:12px}
+.detailPrice{font-size:25px;font-weight:900;color:#6d28d9;margin:10px 0}
+.detailText{color:#666;line-height:1.5;margin-bottom:15px}
+
+input,textarea,select{
+ width:100%;padding:13px;margin:7px 0;
+ border:1px solid #ddd;border-radius:9px;font-size:15px
+}
+.submit{
+ width:100%;padding:13px;border:0;border-radius:9px;
+ background:#16a34a;color:#fff;font-weight:bold;margin-top:8px
+}
+
+.success{text-align:center;padding:25px}
+.check{font-size:55px;margin-bottom:10px}
+
+footer{
+ background:#18181b;color:#bbb;text-align:center;padding:30px 15px;
+ line-height:1.8
+}
+
+@media(min-width:700px){
+ .products{grid-template-columns:repeat(4,1fr)}
+ .card img{height:210px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">
+ <div class="logoIcon">NST</div>
+ <div class="logoText">NST <span>SHOP HOUSE</span></div>
+</div>
+
+<button class="cartBtn" onclick="showCart()">
+ 🛒 Cart (<span id="cartCount">0</span>)
+</button>
+</header>
+
+<section class="hero">
+<h1>Welcome to NST SHOP HOUSE</h1>
+<p>Everything you need, all in one place.</p>
+</section>
+
+<input id="search" class="search"
+placeholder="🔎 Search products..."
+oninput="searchProducts()">
+
+<div class="categories">
+<button class="active" onclick="filterCat('All',this)">All</button>
+<button onclick="filterCat('Electronics',this)">Electronics</button>
+<button onclick="filterCat('Fashion',this)">Fashion</button>
+<button onclick="filterCat('Beauty',this)">Beauty</button>
+<button onclick="filterCat('Accessories',this)">Accessories</button>
+<button onclick="filterCat('Home',this)">Home</button>
+</div>
+
+<section id="products" class="products"></section>
+
+<footer>
+<b>NST SHOP HOUSE</b><br>
+Quality products at great prices.<br>
+<span style="font-size:12px">
+Demo shopping experience — no real payment or order processing.
+</span>
+</footer>
+
+
+<!-- PRODUCT DETAILS -->
+<div class="modal" id="productModal">
+<div class="box">
+<button class="close" onclick="closeModal('productModal')">×</button>
+<div id="productDetails"></div>
+</div>
+</div>
+
+
+<!-- ORDER -->
+<div class="modal" id="orderModal">
+<div class="box">
+
+<button class="close" onclick="closeModal('orderModal')">×</button>
+
+<h2>Delivery Information</h2>
+<p style="color:#777;margin:7px 0 12px">
+Enter basic delivery information for this demo order.
+</p>
+
+<form id="orderForm">
+
+<input id="name" placeholder="Full Name" required>
+
+<input id="phone" type="tel"
+placeholder="Phone Number" required>
+
+<textarea id="address"
+placeholder="Delivery Address" rows="3" required></textarea>
+
+<select required>
+<option value="">Select City</option>
+<option>Dhaka</option>
+<option>Chattogram</option>
+<option>Rajshahi</option>
+<option>Khulna</option>
+<option>Sylhet</option>
+</select>
+
+<button class="submit">Place Order</button>
+</form>
+
+<div id="success" class="success" style="display:none">
+<div class="check">✅</div>
+<h2>Order Received!</h2>
+<p>Thank you for shopping with NST SHOP HOUSE.</p>
+<br>
+<b>Estimated delivery: 5 days</b>
+<p style="color:#777;margin-top:8px">
+Order ID: NST-<span id="orderId"></span>
+</p>
+</div>
+
+</div>
+</div>
+
+
+<script>
+
+const products=[
+
+{
+name:"Premium Wireless Headphones",
+cat:"Electronics",price:1890,old:2290,rating:"4.8",
+img:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80",
+desc:"Premium wireless headphones with comfortable design and clear sound."
+},
+
+{
+name:"Smart Watch Series 8",
+cat:"Electronics",price:2490,old:2990,rating:"4.7",
+img:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80",
+desc:"Modern smartwatch with stylish design for everyday use."
+},
+
+{
+name:"Running Sports Shoes",
+cat:"Fashion",price:3290,old:3990,rating:"4.9",
+img:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=700&q=80",
+desc:"Comfortable lightweight sports shoes for everyday activity."
+},
+
+{
+name:"Classic Backpack",
+cat:"Fashion",price:1590,old:1990,rating:"4.6",
+img:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80",
+desc:"Durable everyday backpack with spacious storage."
+},
+
+{
+name:"Premium Sunglasses",
+cat:"Accessories",price:990,old:1290,rating:"4.7",
+img:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=700&q=80",
+desc:"Stylish sunglasses with a modern premium look."
+},
+
+{
+name:"Casual Sneakers",
+cat:"Fashion",price:2790,old:3290,rating:"4.8",
+img:"https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=700&q=80",
+desc:"Comfortable sneakers designed for casual everyday wear."
+},
+
+{
+name:"Smartphone",
+cat:"Electronics",price:18990,old:20990,rating:"4.7",
+img:"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=700&q=80",
+desc:"Modern smartphone with a sleek design and bright display."
+},
+
+{
+name:"Leather Wallet",
+cat:"Accessories",price:790,old:990,rating:"4.5",
+img:"https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=700&q=80",
+desc:"Compact wallet with a classic premium appearance."
+},
+
+{
+name:"Perfume Collection",
+cat:"Beauty",price:1490,old:1890,rating:"4.6",
+img:"https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=700&q=80",
+desc:"Elegant fragrance collection for everyday occasions."
+},
+
+{
+name:"Skincare Set",
+cat:"Beauty",price:1290,old:1590,rating:"4.5",
+img:"https://images.unsplash.com/photo-1556228578-8c89e6adf883?auto=format&fit=crop&w=700&q=80",
+desc:"Simple skincare essentials for your daily routine."
+},
+
+{
+name:"Table Lamp",
+cat:"Home",price:1190,old:1490,rating:"4.6",
+img:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=700&q=80",
+desc:"Modern decorative table lamp for bedroom or workspace."
+},
+
+{
+name:"Coffee Mug",
+cat:"Home",price:490,old:650,rating:"4.4",
+img:"https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=700&q=80",
+desc:"Beautiful ceramic mug for coffee, tea and everyday use."
+}
+
+];
+
+let cart=[];
+let selected=null;
+
+function render(list=products){
+
+document.getElementById("products").innerHTML=
+list.map((p,i)=>`
+
+<div class="card">
+
+<img src="${p.img}" onclick="details(${products.indexOf(p)})">
+
+<div class="info">
+
+<h3>${p.name}</h3>
+
+<div class="rating">★★★★★ ${p.rating}</div>
+
+<div class="price">
+৳${p.price.toLocaleString()}
+<span class="old">৳${p.old.toLocaleString()}</span>
+</div>
+
+<button class="buy" onclick="details(${products.indexOf(p)})">
+View Details
+</button>
+
+</div>
+</div>
+
+`).join("");
+}
+
+function details(i){
+
+selected=products[i];
+
+document.getElementById("productDetails").innerHTML=`
+
+<img class="bigImg" src="${selected.img}">
+
+<h2 style="margin-top:15px">${selected.name}</h2>
+
+<div class="rating">★★★★★ ${selected.rating}</div>
+
+<div class="detailPrice">
+৳${selected.price.toLocaleString()}
+</div>
+
+<p class="detailText">${selected.desc}</p>
+
+<button class="buy" onclick="openOrder()">
+Buy Now
+</button>
+
+`;
+
+document.getElementById("productModal").style.display="flex";
+}
+
+function openOrder(){
+
+closeModal("productModal");
+
+document.getElementById("orderForm").style.display="block";
+document.getElementById("success").style.display="none";
+
+document.getElementById("orderModal").style.display="flex";
+}
+
+function closeModal(id){
+document.getElementById(id).style.display="none";
+}
+
+document.getElementById("orderForm").addEventListener("submit",function(e){
+
+e.preventDefault();
+
+this.style.display="none";
+
+document.getElementById("success").style.display="block";
+
+document.getElementById("orderId").textContent=
+Math.floor(100000+Math.random()*900000);
+
+cart.push(selected);
+
+document.getElementById("cartCount").textContent=cart.length;
+
+});
+
+function showCart(){
+
+if(cart.length===0){
+alert("Your cart is empty.");
+}else{
+alert("You have "+cart.length+" item(s) in your demo cart.");
+}
+
+}
+
+function searchProducts(){
+
+const q=document.getElementById("search").value.toLowerCase();
+
+render(products.filter(p=>
+p.name.toLowerCase().includes(q) ||
+p.cat.toLowerCase().includes(q)
+));
+
+}
+
+function filterCat(cat,btn){
+
+document.querySelectorAll(".categories button")
+.forEach(x=>x.classList.remove("active"));
+
+btn.classList.add("active");
+
+if(cat==="All"){
+render(products);
+}else{
+render(products.filter(p=>p.cat===cat));
+}
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
